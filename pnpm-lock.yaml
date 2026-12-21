@@ -55,6 +55,31 @@ importers:
         specifier: ^4.23.16
         version: 4.23.16
 
+  evals:
+    dependencies:
+      '@termin/conversation':
+        specifier: workspace:*
+        version: link:../packages/conversation
+      '@termin/domain':
+        specifier: workspace:*
+        version: link:../packages/domain
+      '@termin/llm':
+        specifier: workspace:*
+        version: link:../packages/llm
+      '@termin/translate':
+        specifier: workspace:*
+        version: link:../packages/translate
+    devDependencies:
+      '@termin/intake':
+        specifier: workspace:*
+        version: link:../packages/intake
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/conversation:
     dependencies:
       '@termin/domain':
