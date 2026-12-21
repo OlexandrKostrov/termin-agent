@@ -102,6 +102,7 @@ export class AnthropicLlm implements StructuredLlm {
         inputTokens: response.usage.input_tokens,
         outputTokens: response.usage.output_tokens,
         cacheReadTokens: response.usage.cache_read_input_tokens ?? undefined,
+        cacheWriteTokens: response.usage.cache_creation_input_tokens ?? undefined,
       },
     };
   }

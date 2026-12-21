@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { AnthropicLlm } from './anthropic.js';
 import { CassetteLlm, cassetteKey } from './cassette.js';
 import { ScriptedLlm } from './fake.js';
+import { MeteredLlm, OPUS_5_5_PRICING, costUsd } from './metered.js';
 import { LlmError, type StructuredRequest } from './types.js';
 
 const schema = z.object({ german: z.string() });
@@ -117,7 +118,26 @@ describe('CassetteLlm', () => {
 
     const replayed = await new CassetteLlm({ dir, mode: 'replay' }).generate(req);
     expect(replayed.output).toEqual({ german: 'Hallo' });
-    expect(replayed.meta.source).toBe('cassette');
+    expect(replayed.meta).toEqual({ model: 'scripted', latencyMs: 0, source: 'cassette' });
+  });
+
+  it('keeps the recorded latency and token usage for reports', async () => {
+    const { client } = fakeClient({
+      ...ok,
+      usage: { ...ok.usage, cache_creation_input_tokens: 5 },
+    });
+    const inner = new AnthropicLlm({ client });
+    const recorded = await new CassetteLlm({ dir, mode: 'record', inner }).generate(req);
+    const replayed = await new CassetteLlm({ dir, mode: 'replay' }).generate(req);
+    expect(replayed.meta).toEqual({
+      model: 'claude-opus-5-5',
+      latencyMs: recorded.meta.latencyMs,
+      source: 'cassette',
+      inputTokens: 10,
+      outputTokens: 3,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 5,
+    });
   });
 
   it('fails loudly on a missing cassette', async () => {
@@ -148,6 +168,26 @@ describe('CassetteLlm', () => {
     await expect(new CassetteLlm({ dir, mode: 'record' }).generate(req)).rejects.toBeInstanceOf(
       LlmError,
     );
+  });
+});
+
+describe('MeteredLlm', () => {
+  it('records each call and prices it', async () => {
+    const metered = new MeteredLlm(new ScriptedLlm({ translate: [{ german: 'Hallo' }] }));
+    await metered.generate(req);
+    expect(metered.calls).toEqual([
+      { task: 'translate', meta: { model: 'scripted', latencyMs: 0, source: 'scripted' } },
+    ]);
+    const meta = {
+      model: 'm',
+      latencyMs: 1,
+      source: 'live' as const,
+      inputTokens: 1_000_000,
+      outputTokens: 1_000_000,
+      cacheReadTokens: 1_000_000,
+      cacheWriteTokens: 1_000_000,
+    };
+    expect(costUsd(meta, OPUS_5_5_PRICING)).toBeCloseTo(29.2);
   });
 });
 

@@ -26,6 +26,7 @@ export interface CallMeta {
   readonly inputTokens?: number | undefined;
   readonly outputTokens?: number | undefined;
   readonly cacheReadTokens?: number | undefined;
+  readonly cacheWriteTokens?: number | undefined;
 }
 
 export interface StructuredResult<T> {

@@ -25,6 +25,15 @@ const cassetteFileSchema = z.object({
   output: z.unknown(),
   model: z.string(),
   recordedLatencyMs: z.number(),
+  /** Token usage of the recorded call, so evals can report cost from cassettes. */
+  usage: z
+    .object({
+      inputTokens: z.number(),
+      outputTokens: z.number(),
+      cacheReadTokens: z.number(),
+      cacheWriteTokens: z.number(),
+    })
+    .nullable(),
 });
 
 /** Sorts object keys so semantically equal requests hash equally. */
@@ -74,7 +83,6 @@ export class CassetteLlm implements StructuredLlm {
     const path = this.pathFor(req.task, key);
 
     if (mode === 'replay') {
-      const started = performance.now();
       let raw: string;
       try {
         raw = await readFile(path, 'utf8');
@@ -96,12 +104,14 @@ export class CassetteLlm implements StructuredLlm {
           path,
         });
       }
+      // Latency and usage are those of the recorded call: replay timing means nothing.
       return {
         output: parsed.data,
         meta: {
           model: file.model,
-          latencyMs: Math.round(performance.now() - started),
+          latencyMs: file.recordedLatencyMs,
           source: 'cassette',
+          ...(file.usage !== null && file.usage),
         },
       };
     }
@@ -114,6 +124,15 @@ export class CassetteLlm implements StructuredLlm {
       output: result.output,
       model: result.meta.model,
       recordedLatencyMs: result.meta.latencyMs,
+      usage:
+        result.meta.inputTokens === undefined || result.meta.outputTokens === undefined
+          ? null
+          : {
+              inputTokens: result.meta.inputTokens,
+              outputTokens: result.meta.outputTokens,
+              cacheReadTokens: result.meta.cacheReadTokens ?? 0,
+              cacheWriteTokens: result.meta.cacheWriteTokens ?? 0,
+            },
     };
     await mkdir(join(this.options.dir, req.task), { recursive: true });
     await writeFile(path, `${JSON.stringify(file, null, 2)}\n`, 'utf8');
