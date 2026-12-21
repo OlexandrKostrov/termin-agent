@@ -25,6 +25,14 @@ export const isoWeekdaySchema = z.union([
 ]);
 export const bundeslandSchema = z.enum(BUNDESLAENDER);
 
+/**
+ * Languages the user can talk to the agent in. The practice call itself is
+ * always German. Codes are ISO 639-1 ("uk" = Ukrainian).
+ */
+export const SUPPORTED_LOCALES = ['de', 'en', 'es', 'fr', 'it', 'pl', 'uk'] as const;
+export const localeSchema = z.enum(SUPPORTED_LOCALES);
+export type Locale = z.infer<typeof localeSchema>;
+
 const nonEmpty = (max: number) => z.string().trim().min(1).max(max);
 
 /**
@@ -72,8 +80,14 @@ export type Practice = z.infer<typeof practiceSchema>;
 
 export const visitSchema = z.object({
   kind: z.enum(['general', 'checkup', 'acute', 'follow_up', 'vaccination', 'prescription']),
-  /** Free-text reason. Only spoken if `shareDetail` (GDPR Art. 9 minimisation). */
+  /** Free-text reason in the user's own words and language. Never spoken on the call. */
   detail: nonEmpty(300).optional(),
+  /**
+   * German rendering of `detail` that the user confirmed. The only form the
+   * agent may speak, and only if `shareDetail` (GDPR Art. 9 minimisation).
+   * The agent never translates live.
+   */
+  detailDe: nonEmpty(300).optional(),
   shareDetail: z.boolean().default(false),
   /** Many practices treat new patients differently ("Neupatient"). */
   newPatient: z.boolean(),
@@ -113,6 +127,8 @@ export type Constraints = z.infer<typeof constraintsSchema>;
 
 export const bookingRequestSchema = z.object({
   id: z.uuid(),
+  /** Language the user talks to the agent in. */
+  userLocale: localeSchema,
   /** The user's original wording, kept for audit and evals. */
   originalText: nonEmpty(1000),
   principal: patientProfileSchema,

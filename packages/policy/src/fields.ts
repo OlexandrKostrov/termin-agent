@@ -52,7 +52,8 @@ function sourceValue(field: SpeakableField, { profile, visit }: FieldSource): st
     case 'visitKind':
       return visit.kind;
     case 'visitDetail':
-      return visit.detail;
+      // Only the user-confirmed German rendering; never the raw text.
+      return visit.detailDe;
   }
 }
 

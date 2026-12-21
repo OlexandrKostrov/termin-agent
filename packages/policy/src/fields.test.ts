@@ -15,7 +15,13 @@ const full: FieldSource = {
     insurance: { type: 'privat', provider: 'Allianz' },
     phone: '+4915112345678',
   },
-  visit: { kind: 'acute', detail: 'sore throat', shareDetail: true, newPatient: true },
+  visit: {
+    kind: 'acute',
+    detail: 'sore throat',
+    detailDe: 'Halsschmerzen',
+    shareDetail: true,
+    newPatient: true,
+  },
 };
 
 describe('guardField', () => {
@@ -27,7 +33,7 @@ describe('guardField', () => {
     });
     expect(guardField('birthDate', full)).toMatchObject({ ok: true, value: '1990-05-17' });
     expect(guardField('insuranceType', full)).toMatchObject({ ok: true, value: 'privat' });
-    expect(guardField('visitDetail', full)).toMatchObject({ ok: true, value: 'sore throat' });
+    expect(guardField('visitDetail', full)).toMatchObject({ ok: true, value: 'Halsschmerzen' });
   });
 
   it('refuses missing data with a scripted German fallback', () => {
@@ -38,6 +44,17 @@ describe('guardField', () => {
       reason: 'not_provided',
       fallbackDe:
         'Diese Angabe liegt mir leider nicht vor. Alex Schmidt kann sie gerne nachreichen.',
+    });
+  });
+
+  it('never speaks the untranslated detail: without a confirmed German rendering it is not provided', () => {
+    const noGerman: FieldSource = {
+      ...full,
+      visit: { kind: 'acute', detail: 'sore throat', shareDetail: true, newPatient: false },
+    };
+    expect(guardField('visitDetail', noGerman)).toMatchObject({
+      ok: false,
+      reason: 'not_provided',
     });
   });
 
@@ -76,6 +93,7 @@ const visitArb: fc.Arbitrary<Visit> = fc.record(
       'prescription',
     ),
     detail: fc.string({ minLength: 1, maxLength: 40 }),
+    detailDe: fc.string({ minLength: 1, maxLength: 40 }),
     shareDetail: fc.boolean(),
     newPatient: fc.boolean(),
   },
@@ -104,7 +122,7 @@ describe('guardField: properties', () => {
             insuranceType: profile.insurance !== undefined,
             insuranceProvider: profile.insurance?.provider !== undefined,
             callbackPhone: profile.phone !== undefined,
-            visitDetail: visit.detail !== undefined && visit.shareDetail,
+            visitDetail: visit.detailDe !== undefined && visit.shareDetail,
           };
           expect(r.ok).toBe(present[field] ?? true);
         },
