@@ -19,6 +19,8 @@ export interface AnthropicLlmOptions {
   readonly model?: string;
   /** Explicit, because Opus 5.5 defaults to `medium`. Tuned per task with evals. */
   readonly effort?: Effort;
+  /** Per-task override, e.g. `{ translate: 'low' }`: translation needs less thinking than intake. */
+  readonly taskEffort?: Readonly<Record<string, Effort>>;
   readonly maxTokens?: number;
   /**
    * Server-side fallback to another model if a safety classifier declines
@@ -32,6 +34,7 @@ export class AnthropicLlm implements StructuredLlm {
   private readonly client: Anthropic;
   private readonly model: string;
   private readonly effort: Effort;
+  private readonly taskEffort: Readonly<Record<string, Effort>>;
   private readonly maxTokens: number;
   private readonly fallbacks: boolean;
 
@@ -39,6 +42,7 @@ export class AnthropicLlm implements StructuredLlm {
     this.client = options.client ?? new Anthropic();
     this.model = options.model ?? DEFAULT_MODEL;
     this.effort = options.effort ?? 'medium';
+    this.taskEffort = options.taskEffort ?? {};
     this.maxTokens = options.maxTokens ?? 16_000;
     this.fallbacks = options.fallbacks ?? true;
   }
@@ -56,7 +60,10 @@ export class AnthropicLlm implements StructuredLlm {
         // Stable system prompt first, cached; per-call content goes in messages.
         system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
         messages: req.messages.map((m) => ({ role: m.role, content: m.content })),
-        output_config: { effort: this.effort, format: betaZodOutputFormat(req.schema) },
+        output_config: {
+          effort: this.taskEffort[req.task] ?? this.effort,
+          format: betaZodOutputFormat(req.schema),
+        },
       });
     } catch (error) {
       if (error instanceof Anthropic.APIError) {

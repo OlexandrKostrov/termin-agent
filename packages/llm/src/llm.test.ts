@@ -54,6 +54,16 @@ describe('AnthropicLlm', () => {
     });
   });
 
+  it('applies a per-task effort override', async () => {
+    const { client, parse } = fakeClient(ok);
+    await new AnthropicLlm({ client, taskEffort: { translate: 'low' } }).generate(req);
+    await new AnthropicLlm({ client, taskEffort: { intake: 'high' } }).generate(req);
+    const efforts = parse.mock.calls.map(
+      (c) => (c[0] as { output_config: { effort: string } }).output_config.effort,
+    );
+    expect(efforts).toEqual(['low', 'medium']);
+  });
+
   it('can turn fallbacks off', async () => {
     const { client, parse } = fakeClient(ok);
     await new AnthropicLlm({ client, fallbacks: false }).generate(req);
