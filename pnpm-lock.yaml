@@ -168,6 +168,12 @@ importers:
         specifier: ^4.10.2
         version: 4.10.2
 
+  packages/voice:
+    dependencies:
+      '@termin/domain':
+        specifier: workspace:*
+        version: link:../domain
+
 packages:
 
   '@anthropic-ai/sdk@1.23.0':
