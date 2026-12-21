@@ -1,0 +1,19 @@
+{
+  "name": "@termin/llm",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Provider-agnostic structured-output LLM client: Anthropic adapter, record/replay cassettes, test fake.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@termin/domain": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@termin/evals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Multilingual intake evals: facts preserved, no dropped wishes, per-language accuracy.",
+  "type": "module",
+  "scripts": {
+    "eval": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@termin/conversation": "workspace:*",
+    "@termin/domain": "workspace:*",
+    "@termin/llm": "workspace:*",
+    "@termin/translate": "workspace:*"
+  },
+  "devDependencies": {
+    "@termin/intake": "workspace:*",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  }
+}

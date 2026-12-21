@@ -1,0 +1,17 @@
+{
+  "name": "@termin/voice",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Speech interfaces for the user side (STT/TTS) with a text passthrough. Vendors come later.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@termin/domain": "workspace:*"
+  }
+}

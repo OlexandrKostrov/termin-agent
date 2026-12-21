@@ -3,6 +3,7 @@ import {
   bookingRequestSchema,
   constraintsSchema,
   e164Schema,
+  localeSchema,
   patientProfileSchema,
   slotSchema,
 } from './schemas.js';
@@ -99,6 +100,7 @@ describe('bookingRequestSchema', () => {
   it('parses a full request and defaults shareDetail to false', () => {
     const r = bookingRequestSchema.parse({
       id: '0b8e7c2a-5f4d-4e3b-8a1c-9d2e3f4a5b6c',
+      userLocale: 'en',
       originalText: 'Book me a GP appointment next week, after 15:00, not Wednesday',
       principal: {
         name: { given: 'Max', family: 'Mustermann' },
@@ -115,6 +117,18 @@ describe('bookingRequestSchema', () => {
       createdAt: '2026-11-16T13:00:00Z',
     });
     expect(r.visit.shareDetail).toBe(false);
+    expect(r.userLocale).toBe('en');
     expect(r.constraints.excludedDates).toEqual([]);
+  });
+});
+
+describe('localeSchema', () => {
+  it('accepts exactly the seven supported user languages', () => {
+    for (const l of ['de', 'en', 'es', 'fr', 'it', 'pl', 'uk']) {
+      expect(localeSchema.safeParse(l).success, l).toBe(true);
+    }
+    for (const l of ['ua', 'ru', 'EN', 'pt', '']) {
+      expect(localeSchema.safeParse(l).success, l).toBe(false);
+    }
   });
 });
