@@ -1,0 +1,21 @@
+{
+  "name": "@termin/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Demo CLI: pick a language, then talk to the German-pivot intake agent.",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@termin/conversation": "workspace:*",
+    "@termin/domain": "workspace:*",
+    "@termin/llm": "workspace:*",
+    "@termin/voice": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}
