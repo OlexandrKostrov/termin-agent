@@ -1,6 +1,6 @@
 import { Session, type ConfirmedIntake, type TranscriptEntry } from '@termin/conversation';
 import { SUPPORTED_LOCALES, type Locale } from '@termin/domain';
-import type { StructuredLlm } from '@termin/llm';
+import { OPUS_5_5_PRICING, costUsd, type MeteredCall, type StructuredLlm } from '@termin/llm';
 import { protect } from '@termin/translate';
 import { EVAL_NOW, type EvalCase } from './cases.js';
 
@@ -111,7 +111,37 @@ export function summarize(results: readonly CaseResult[]): Summary {
   };
 }
 
-export function toMarkdown(summary: Summary, results: readonly CaseResult[]): string {
+export interface UsageSummary {
+  readonly calls: number;
+  readonly costUsd: number;
+  /** Per task, in ms, as recorded. */
+  readonly latency: readonly { task: string; calls: number; p50: number; max: number }[];
+}
+
+function percentile(sorted: readonly number[], p: number): number {
+  return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))] ?? 0;
+}
+
+export function usageSummary(calls: readonly MeteredCall[]): UsageSummary {
+  const tasks = [...new Set(calls.map((c) => c.task))].sort();
+  return {
+    calls: calls.length,
+    costUsd: calls.reduce((sum, c) => sum + costUsd(c.meta, OPUS_5_5_PRICING), 0),
+    latency: tasks.map((task) => {
+      const ms = calls
+        .filter((c) => c.task === task)
+        .map((c) => c.meta.latencyMs)
+        .sort((a, b) => a - b);
+      return { task, calls: ms.length, p50: percentile(ms, 0.5), max: ms.at(-1) ?? 0 };
+    }),
+  };
+}
+
+export function toMarkdown(
+  summary: Summary,
+  results: readonly CaseResult[],
+  usage?: UsageSummary,
+): string {
   const pct = (n: number): string => `${(n * 100).toFixed(0)}%`;
   const lines = [
     `| Gate | Result |`,
@@ -128,6 +158,18 @@ export function toMarkdown(summary: Summary, results: readonly CaseResult[]): st
         `| ${l} | ${String(summary.byLocale[l].correct)}/${String(summary.byLocale[l].total)} |`,
     ),
   ];
+  if (usage !== undefined) {
+    lines.push(
+      '',
+      `Model calls: ${String(usage.calls)}, cost at list price: **$${usage.costUsd.toFixed(2)}**`,
+      '',
+      '| Step | Calls | p50 ms | max ms |',
+      '| --- | --- | --- | --- |',
+      ...usage.latency.map(
+        (l) => `| ${l.task} | ${String(l.calls)} | ${String(l.p50)} | ${String(l.max)} |`,
+      ),
+    );
+  }
   const failures = results.filter(
     (r) => !r.correct || r.lostFacts.length > 0 || r.error !== undefined,
   );

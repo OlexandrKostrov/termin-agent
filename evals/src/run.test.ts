@@ -3,7 +3,33 @@ import { EMPTY_DRAFT } from '@termin/intake';
 import { ScriptedLlm } from '@termin/llm';
 import { describe, expect, it } from 'vitest';
 import { CASES } from './cases.js';
-import { lostFacts, runCase, summarize, toMarkdown } from './run.js';
+import { lostFacts, runCase, summarize, toMarkdown, usageSummary } from './run.js';
+
+describe('usageSummary', () => {
+  it('prices calls and reports latency per step', () => {
+    const meta = (latencyMs: number) => ({
+      model: 'm',
+      latencyMs,
+      source: 'cassette' as const,
+      inputTokens: 1000,
+      outputTokens: 500,
+    });
+    const u = usageSummary([
+      { task: 'translate', meta: meta(300) },
+      { task: 'translate', meta: meta(100) },
+      { task: 'intake', meta: meta(2000) },
+    ]);
+    expect(u.calls).toBe(3);
+    expect(u.costUsd).toBeCloseTo(3 * (0.004 + 0.01));
+    expect(u.latency).toEqual([
+      { task: 'intake', calls: 1, p50: 2000, max: 2000 },
+      { task: 'translate', calls: 2, p50: 300, max: 300 },
+    ]);
+    const md = toMarkdown(summarize([]), [], u);
+    expect(md).toContain('cost at list price: **$0.04**');
+    expect(md).toContain('| translate | 2 | 300 | 300 |');
+  });
+});
 
 describe('cases', () => {
   it('covers every scenario in all seven languages with unique ids', () => {
