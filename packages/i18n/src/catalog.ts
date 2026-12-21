@@ -17,6 +17,13 @@ export interface Messages {
   /** First thing the user hears: AI disclosure and what the agent will do. */
   readonly greeting: string;
   readonly translationFailed: string;
+  /** Fallback clarifying questions, used when the agent's own question is unavailable. */
+  readonly ask: {
+    readonly when: string;
+    readonly visitKind: string;
+    readonly newPatient: string;
+    readonly shareDetail: string;
+  };
   readonly confirm: {
     readonly title: string;
     readonly dateRange: (from: string, to: string) => string;
@@ -44,6 +51,13 @@ const en: Messages = {
   greeting:
     "Hello! I'm an AI assistant, not a person. I'll phone a doctor's practice in Germany for you, in German, and book an appointment. When would suit you, and what is the appointment for?",
   translationFailed: "Sorry, I couldn't translate that reliably. Could you say it in other words?",
+  ask: {
+    when: 'When would suit you? For example “next week, after 3 pm”.',
+    visitKind:
+      'What is the appointment for: a general consultation, check-up, acute problem, follow-up, vaccination or prescription?',
+    newPatient: 'Have you been to this practice before?',
+    shareDetail: 'May I tell the practice the reason for your visit, or should I keep it private?',
+  },
   confirm: {
     title: 'Please check before I call:',
     dateRange: (from, to) => `Dates: ${from} – ${to}`,
@@ -89,6 +103,14 @@ const de: Messages = {
     'Hallo! Ich bin ein KI-Assistent, kein Mensch. Ich rufe für Sie bei einer Arztpraxis in Deutschland an und vereinbare einen Termin. Wann hätten Sie Zeit, und worum geht es bei dem Termin?',
   translationFailed:
     'Entschuldigung, das konnte ich nicht zuverlässig verarbeiten. Können Sie es anders formulieren?',
+  ask: {
+    when: 'Wann passt es Ihnen? Zum Beispiel „nächste Woche, nach 15 Uhr“.',
+    visitKind:
+      'Wofür ist der Termin: allgemeine Sprechstunde, Vorsorge, akutes Problem, Nachkontrolle, Impfung oder Rezept?',
+    newPatient: 'Waren Sie schon einmal in dieser Praxis?',
+    shareDetail:
+      'Darf ich der Praxis den Grund Ihres Besuchs nennen, oder soll ich ihn für mich behalten?',
+  },
   confirm: {
     title: 'Bitte prüfen Sie, bevor ich anrufe:',
     dateRange: (from, to) => `Zeitraum: ${from} – ${to}`,
@@ -134,6 +156,14 @@ const es: Messages = {
     '¡Hola! Soy un asistente de IA, no una persona. Llamaré por usted a una consulta médica en Alemania, en alemán, y pediré una cita. ¿Cuándo le viene bien y para qué es la cita?',
   translationFailed:
     'Lo siento, no he podido traducirlo de forma fiable. ¿Podría decirlo con otras palabras?',
+  ask: {
+    when: '¿Cuándo le viene bien? Por ejemplo, «la próxima semana, después de las 15:00».',
+    visitKind:
+      '¿Para qué es la cita: consulta general, chequeo, problema agudo, revisión, vacunación o receta?',
+    newPatient: '¿Ha estado antes en esta consulta?',
+    shareDetail:
+      '¿Puedo decirle a la consulta el motivo de su visita, o prefiere que no lo mencione?',
+  },
   confirm: {
     title: 'Por favor, compruébelo antes de que llame:',
     dateRange: (from, to) => `Fechas: ${from} – ${to}`,
@@ -179,6 +209,14 @@ const fr: Messages = {
     'Bonjour ! Je suis un assistant IA, pas une personne. Je vais appeler pour vous un cabinet médical en Allemagne, en allemand, et prendre rendez-vous. Quand êtes-vous disponible et quel est le motif du rendez-vous ?',
   translationFailed:
     "Désolé, je n'ai pas pu traduire cela de façon fiable. Pourriez-vous le dire autrement ?",
+  ask: {
+    when: 'Quand cela vous conviendrait-il ? Par exemple « la semaine prochaine, après 15 h ».',
+    visitKind:
+      'Pour quoi est le rendez-vous : consultation générale, bilan, problème aigu, suivi, vaccin ou ordonnance ?',
+    newPatient: 'Êtes-vous déjà allé(e) dans ce cabinet ?',
+    shareDetail:
+      'Puis-je indiquer au cabinet le motif de votre visite, ou préférez-vous le garder pour vous ?',
+  },
   confirm: {
     title: "Veuillez vérifier avant que j'appelle :",
     dateRange: (from, to) => `Dates : ${from} – ${to}`,
@@ -224,6 +262,13 @@ const it: Messages = {
     "Salve! Sono un assistente IA, non una persona. Chiamerò per Lei uno studio medico in Germania, in tedesco, e prenoterò un appuntamento. Quando Le andrebbe bene e per che cosa è l'appuntamento?",
   translationFailed:
     'Mi scusi, non sono riuscito a tradurlo in modo affidabile. Può dirlo con altre parole?',
+  ask: {
+    when: 'Quando Le andrebbe bene? Per esempio «la prossima settimana, dopo le 15».',
+    visitKind:
+      "Per che cosa è l'appuntamento: visita generale, check-up, problema acuto, controllo, vaccinazione o ricetta?",
+    newPatient: 'È già stato/a in questo studio?',
+    shareDetail: 'Posso dire allo studio il motivo della visita, o preferisce non dirlo?',
+  },
   confirm: {
     title: 'Per favore controlli prima che io chiami:',
     dateRange: (from, to) => `Date: ${from} – ${to}`,
@@ -269,6 +314,13 @@ const pl: Messages = {
     'Dzień dobry! Jestem asystentem AI, a nie człowiekiem. Zadzwonię w Twoim imieniu do gabinetu lekarskiego w Niemczech, po niemiecku, i umówię wizytę. Kiedy masz czas i czego dotyczy wizyta?',
   translationFailed:
     'Przepraszam, nie udało mi się tego wiarygodnie przetłumaczyć. Czy możesz powiedzieć to inaczej?',
+  ask: {
+    when: 'Kiedy ci pasuje? Na przykład „w przyszłym tygodniu, po 15:00”.',
+    visitKind:
+      'W jakiej sprawie jest wizyta: konsultacja ogólna, badanie kontrolne, nagły problem, wizyta kontrolna, szczepienie czy recepta?',
+    newPatient: 'Czy byłeś już w tej przychodni?',
+    shareDetail: 'Czy mogę podać przychodni powód wizyty, czy wolisz zachować go dla siebie?',
+  },
   confirm: {
     title: 'Sprawdź, proszę, zanim zadzwonię:',
     dateRange: (from, to) => `Daty: ${from} – ${to}`,
@@ -314,6 +366,13 @@ const uk: Messages = {
     'Вітаю! Я асистент зі штучним інтелектом, а не людина. Я зателефоную за вас до лікарської практики в Німеччині німецькою мовою та запишу вас на прийом. Коли вам зручно і з якого питання прийом?',
   translationFailed:
     'Вибачте, мені не вдалося надійно це перекласти. Чи могли б ви сказати це іншими словами?',
+  ask: {
+    when: 'Коли вам зручно? Наприклад, «наступного тижня, після 15:00».',
+    visitKind:
+      'Для чого запис: загальна консультація, профогляд, гостра проблема, повторний огляд, щеплення чи рецепт?',
+    newPatient: 'Ви вже бували в цій практиці?',
+    shareDetail: 'Чи можу я назвати практиці причину візиту, чи краще не згадувати її?',
+  },
   confirm: {
     title: 'Будь ласка, перевірте перед дзвінком:',
     dateRange: (from, to) => `Дати: ${from} – ${to}`,
